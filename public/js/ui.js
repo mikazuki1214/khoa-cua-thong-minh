@@ -194,7 +194,8 @@ export function promptDialog({ title = "Nhập tên", label = "Tên", value = ""
 export const nameValidator = (v) =>
   !v ? "Không được để trống" : v.length > 16 ? "Tên tối đa 16 ký tự" : null;
 
-export const roleLabel = (role) => (role === "admin" ? "Admin" : "Người dùng");
+export const roleLabel = (role) =>
+  role === "owner" ? "Chủ hệ thống" : role === "admin" ? "Admin" : "Người dùng";
 
 export const roleBadge = (role) =>
-  `<span class="role-badge ${role === "admin" ? "role-admin" : "role-user"}">${roleLabel(role)}</span>`;
+  `<span class="role-badge ${role === "owner" ? "role-owner" : role === "admin" ? "role-admin" : "role-user"}">${roleLabel(role)}</span>`;

@@ -3,7 +3,7 @@ import { icon, esc, toast, confirmDialog, promptDialog, nameValidator } from "./
 
 let els = null;
 
-const isAdmin = () => store.me && store.me.role === "admin";
+const isAdmin = () => store.me && (store.me.role === "admin" || store.me.role === "owner");
 
 export function init() {
   els = {

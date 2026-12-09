@@ -86,7 +86,7 @@ function updateIdentity() {
   if (!me) return;
   document.getElementById("user-chip-name").textContent = me.username;
   const roleEl = document.getElementById("user-chip-role");
-  roleEl.className = "role-badge " + (me.role === "admin" ? "role-admin" : "role-user");
+  roleEl.className = "role-badge " + (me.role === "owner" ? "role-owner" : me.role === "admin" ? "role-admin" : "role-user");
   roleEl.textContent = roleLabel(me.role);
 }
 

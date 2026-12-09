@@ -14,6 +14,7 @@ import {
   setUserPassword,
   findUser,
   countAdmins,
+  countOwners,
   requireAuth,
   requireAdmin,
   requireDevice,
@@ -98,8 +99,15 @@ app.post("/api/users", requireAuth, requireAdmin, async (req, res) => {
   if (typeof password !== "string" || password.length < 6 || password.length > 64) {
     return res.status(400).json({ ok: false, msg: "Mật khẩu cần 6-64 ký tự" });
   }
-  if (role !== "admin" && role !== "user") {
-    return res.status(400).json({ ok: false, msg: "Vai trò phải là admin hoặc user" });
+  if (role !== "admin" && role !== "user" && role !== "owner") {
+    return res.status(400).json({ ok: false, msg: "Vai trò phải là owner, admin hoặc user" });
+  }
+  const meRole = req.user.role;
+  if (role === "owner" && meRole !== "owner" && (await countOwners()) > 0) {
+    return res.status(403).json({ ok: false, msg: "Chỉ chủ hệ thống mới tạo được tài khoản chủ hệ thống" });
+  }
+  if (role === "admin" && meRole !== "owner") {
+    return res.status(403).json({ ok: false, msg: "Chỉ chủ hệ thống mới tạo được tài khoản admin" });
   }
   if (await findUser(uname)) {
     return res.status(400).json({ ok: false, msg: "Tên đăng nhập đã tồn tại" });
@@ -115,6 +123,12 @@ app.delete("/api/users/:username", requireAuth, requireAdmin, async (req, res) =
   }
   const target = await findUser(uname);
   if (!target) return res.status(404).json({ ok: false, msg: "Không tìm thấy tài khoản" });
+  if (target.role === "owner") {
+    return res.status(403).json({ ok: false, msg: "Không thể xóa tài khoản chủ hệ thống" });
+  }
+  if (target.role === "admin" && req.user.role !== "owner") {
+    return res.status(403).json({ ok: false, msg: "Chỉ chủ hệ thống mới xóa được tài khoản admin" });
+  }
   if (target.role === "admin" && (await countAdmins()) <= 1) {
     return res.status(400).json({ ok: false, msg: "Phải còn ít nhất 1 admin" });
   }
@@ -125,8 +139,15 @@ app.delete("/api/users/:username", requireAuth, requireAdmin, async (req, res) =
 app.post("/api/users/:username/password", requireAuth, requireAdmin, async (req, res) => {
   const uname = String(req.params.username).toLowerCase();
   const { next } = req.body || {};
-  if (!(await findUser(uname))) {
+  const target = await findUser(uname);
+  if (!target) {
     return res.status(404).json({ ok: false, msg: "Không tìm thấy tài khoản" });
+  }
+  if (target.role === "owner") {
+    return res.status(403).json({ ok: false, msg: "Không thể đặt lại mật khẩu chủ hệ thống — chỉ tự đổi khi biết mật khẩu cũ" });
+  }
+  if (target.role === "admin" && req.user.role !== "owner") {
+    return res.status(403).json({ ok: false, msg: "Chỉ chủ hệ thống mới đặt lại được mật khẩu admin" });
   }
   if (typeof next !== "string" || next.length < 6 || next.length > 64) {
     return res.status(400).json({ ok: false, msg: "Mật khẩu mới cần 6-64 ký tự" });

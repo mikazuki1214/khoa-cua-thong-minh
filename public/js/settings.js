@@ -6,7 +6,8 @@ const $ = (id) => document.getElementById(id);
 let onLogout = null;
 let usersBusy = false;
 
-const isAdmin = () => store.me && store.me.role === "admin";
+const isAdmin = () => store.me && (store.me.role === "admin" || store.me.role === "owner");
+const isOwner = () => store.me && store.me.role === "owner";
 
 export function init({ onLogout: cb }) {
   onLogout = cb;
@@ -183,6 +184,8 @@ async function loadUsers() {
 function renderUsers(users) {
   const list = $("users-list");
   const empty = $("users-empty");
+  const ownerOpt = $("user-new-role").querySelector('option[value="owner"]');
+  ownerOpt.hidden = !(isOwner() || !users.some((u) => u.role === "owner"));
   if (!users.length) {
     list.innerHTML = "";
     empty.hidden = false;
@@ -194,6 +197,7 @@ function renderUsers(users) {
     .map((u) => {
       const created = u.createdAt ? new Date(u.createdAt).toLocaleDateString("vi-VN") : "—";
       const isSelf = u.username === myName;
+      const protectedRow = u.role === "owner" || (u.role === "admin" && !isOwner());
       return `<div class="item-card user-row" data-username="${esc(u.username)}">
       <span class="item-ic c-slate">${icon("user")}</span>
       <div class="item-body">
@@ -201,8 +205,8 @@ function renderUsers(users) {
         <div class="item-sub">Tạo: ${esc(created)}${isSelf ? " · Bạn" : ""}</div>
       </div>
       <div class="user-actions">
-        <button class="btn btn-secondary btn-sm" data-act="reset" type="button">Đặt lại mật khẩu</button>
-        ${isSelf ? "" : '<button class="btn btn-danger btn-sm" data-act="del" type="button">Xóa</button>'}
+        ${protectedRow ? "" : '<button class="btn btn-secondary btn-sm" data-act="reset" type="button">Đặt lại mật khẩu</button>'}
+        ${isSelf || protectedRow ? "" : '<button class="btn btn-danger btn-sm" data-act="del" type="button">Xóa</button>'}
       </div>
     </div>`;
     })

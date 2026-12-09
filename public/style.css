@@ -89,6 +89,7 @@ img { max-width: 100%; }
   flex: none;
 }
 .role-admin { color: var(--accent); background: var(--accent-soft); border-color: rgba(34, 211, 238, 0.35); }
+.role-owner { color: #fbbf24; background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.4); }
 .role-user { color: var(--slate); background: rgba(148, 163, 184, 0.1); border-color: rgba(148, 163, 184, 0.3); }
 
 .badge {

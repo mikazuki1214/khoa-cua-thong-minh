@@ -1,4 +1,4 @@
-const CACHE = "sd-cache-v2";
+const CACHE = "sd-cache-v3";
 const SHELL = [
   "/",
   "/index.html",

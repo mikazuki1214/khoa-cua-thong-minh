@@ -81,7 +81,12 @@ export async function deleteUser(username) {
 }
 
 export async function countAdmins() {
-  const res = await db.execute("SELECT COUNT(*) AS n FROM users WHERE role = 'admin'");
+  const res = await db.execute("SELECT COUNT(*) AS n FROM users WHERE role IN ('admin', 'owner')");
+  return Number(res.rows[0].n);
+}
+
+export async function countOwners() {
+  const res = await db.execute("SELECT COUNT(*) AS n FROM users WHERE role = 'owner'");
   return Number(res.rows[0].n);
 }
 
@@ -111,7 +116,7 @@ export async function requireAuth(req, res, next) {
 }
 
 export function requireAdmin(req, res, next) {
-  if (req.user?.role !== "admin") {
+  if (req.user?.role !== "admin" && req.user?.role !== "owner") {
     return res.status(403).json({ ok: false, msg: "Chỉ admin mới được phép thao tác này" });
   }
   next();
