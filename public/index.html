@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Khóa Cửa Thông Minh</title>
+  <meta name="description" content="Ứng dụng điều khiển khóa cửa thông minh ESP32">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="KhóaCửa">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="toast-root" aria-live="polite"></div>
+  <div id="modal-root"></div>
+
+  <!-- Login -->
+  <section id="view-login" hidden>
+    <div class="login-card">
+      <div class="login-logo">
+        <svg viewBox="0 0 96 96" aria-hidden="true">
+          <circle cx="48" cy="48" r="46" class="login-halo"/>
+          <path d="M34 44V32a14 14 0 0 1 28 0v12" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+          <rect x="26" y="44" width="44" height="32" rx="9" fill="currentColor"/>
+          <circle cx="48" cy="57" r="4.5" fill="#0f172a"/>
+          <rect x="45.8" y="59" width="4.4" height="9" rx="2.2" fill="#0f172a"/>
+        </svg>
+      </div>
+      <h1 class="login-title">Khóa Cửa Thông Minh</h1>
+      <p class="login-sub">Nhập tài khoản để tiếp tục</p>
+      <form id="login-form" novalidate>
+        <label class="field-label" for="login-username">Tên đăng nhập</label>
+        <input id="login-username" class="input" type="text" autocapitalize="off" autocomplete="username" spellcheck="false" placeholder="VD: admin" required>
+        <label class="field-label" for="login-password">Mật khẩu</label>
+        <input id="login-password" class="input" type="password" autocomplete="current-password" placeholder="••••••••" required>
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+        <button id="login-btn" class="btn btn-primary btn-block btn-lg" type="submit">Đăng nhập</button>
+      </form>
+      <p class="login-foot">Đồ án khóa cửa thông minh — ESP32</p>
+    </div>
+  </section>
+
+  <!-- App shell -->
+  <div id="app-shell" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <img src="/icons/icon.svg" alt="" class="brand-logo">
+        <span class="brand-name">Khóa Cửa Thông Minh</span>
+      </div>
+      <div class="topbar-right">
+        <span id="user-chip" class="user-chip" hidden>
+          <span id="user-chip-name" class="user-chip-name"></span>
+          <span id="user-chip-role" class="role-badge role-user"></span>
+        </span>
+        <span id="net-badge" class="badge badge-off"><span class="dot dot-off"></span>Ngoại tuyến</span>
+      </div>
+    </header>
+
+    <nav id="sidenav" class="sidenav" aria-label="Điều hướng chính">
+      <button class="nav-item" data-route="dashboard"><span class="nav-ic" data-ic="home"></span><span>Tổng quan</span></button>
+      <button class="nav-item" data-route="history"><span class="nav-ic" data-ic="history"></span><span>Lịch sử</span></button>
+      <button class="nav-item" data-route="cards"><span class="nav-ic" data-ic="card"></span><span>Thẻ từ</span></button>
+      <button class="nav-item" data-route="fingers"><span class="nav-ic" data-ic="finger"></span><span>Vân tay</span></button>
+      <button class="nav-item" data-route="settings"><span class="nav-ic" data-ic="gear"></span><span>Cài đặt</span></button>
+    </nav>
+
+    <main id="main">
+      <!-- Dashboard -->
+      <section id="view-dashboard" class="view">
+        <div id="dash-enroll" class="banner" hidden></div>
+        <div class="card status-card">
+          <div class="status-top">
+            <span id="dash-online" class="badge badge-off"><span class="dot dot-off"></span>Ngoại tuyến</span>
+            <button id="btn-refresh" class="icon-btn" aria-label="Đồng bộ trạng thái" title="Đồng bộ trạng thái"></button>
+          </div>
+          <div class="lock-wrap">
+            <svg id="dash-lock" class="lock-anim" viewBox="0 0 96 96" aria-hidden="true">
+              <circle cx="48" cy="48" r="44" class="lock-halo"/>
+              <g class="shackle"><path d="M34 44V32a14 14 0 0 1 28 0v12"/></g>
+              <rect x="26" y="44" width="44" height="32" rx="9" class="lock-body"/>
+              <circle cx="48" cy="57" r="4.5" class="lock-hole"/>
+              <rect x="45.8" y="59" width="4.4" height="9" rx="2.2" class="lock-hole"/>
+            </svg>
+          </div>
+          <div class="status-grid">
+            <div class="stat">
+              <span class="stat-label">Cửa</span>
+              <span id="dash-door" class="stat-value">—</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Khóa</span>
+              <span id="dash-locked" class="stat-value">—</span>
+            </div>
+          </div>
+          <p id="dash-status" class="status-text">Chưa có dữ liệu từ thiết bị</p>
+          <p id="dash-offline" class="offline-note" hidden>Thiết bị offline — kiểm tra nguồn/WiFi</p>
+          <div class="action-row">
+            <button id="btn-unlock" class="btn btn-primary btn-lg" disabled><span class="btn-ic" data-ic="unlock"></span>Mở khóa</button>
+            <button id="btn-lock" class="btn btn-secondary btn-lg" disabled><span class="btn-ic" data-ic="lock"></span>Khóa lại</button>
+          </div>
+        </div>
+        <div class="card info-card">
+          <div class="info-item"><span>Địa chỉ IP</span><strong id="dash-ip">—</strong></div>
+          <div class="info-item"><span>Tín hiệu WiFi</span><strong id="dash-rssi">—</strong></div>
+          <div class="info-item"><span>Thời gian chạy</span><strong id="dash-uptime">—</strong></div>
+          <div class="info-item"><span>Cập nhật</span><strong id="dash-updated">—</strong></div>
+        </div>
+      </section>
+
+      <!-- History -->
+      <section id="view-history" class="view">
+        <h2 class="view-title">Lịch sử</h2>
+        <div id="history-chips" class="chips" role="tablist" aria-label="Lọc sự kiện"></div>
+        <div id="history-list" class="event-list"></div>
+        <p id="history-empty" class="empty" hidden>Chưa có sự kiện nào.</p>
+        <div class="load-more-wrap">
+          <button id="btn-more" class="btn btn-secondary" hidden>Tải thêm</button>
+        </div>
+      </section>
+
+      <!-- Cards -->
+      <section id="view-cards" class="view">
+        <div class="view-head">
+          <h2 class="view-title">Thẻ từ</h2>
+          <span id="cards-count" class="count-pill">—</span>
+        </div>
+        <div id="cards-readonly" class="banner banner-readonly" hidden><span class="btn-ic" data-ic="alert"></span><span>Bạn đang xem ở chế độ chỉ đọc. Thêm/xóa/sửa thẻ từ chỉ dành cho admin.</span></div>
+        <button id="btn-card-add" class="btn btn-primary btn-block"><span class="btn-ic" data-ic="plus"></span>Thêm thẻ (quét thẻ mới)</button>
+        <p id="cards-note" class="note">Tối đa 10 thẻ từ. Sau khi bấm thêm, đưa thẻ mới vào đầu đọc để quét.</p>
+        <div id="cards-list" class="item-list"></div>
+        <p id="cards-empty" class="empty" hidden></p>
+      </section>
+
+      <!-- Fingers -->
+      <section id="view-fingers" class="view">
+        <div class="view-head">
+          <h2 class="view-title">Vân tay</h2>
+          <span id="fp-count" class="count-pill">—</span>
+        </div>
+        <div id="fp-enroll" class="banner" hidden></div>
+        <div id="fp-readonly" class="banner banner-readonly" hidden><span class="btn-ic" data-ic="alert"></span><span>Bạn đang xem ở chế độ chỉ đọc. Thêm/xóa/sửa vân tay chỉ dành cho admin.</span></div>
+        <form id="fp-add-form" class="card add-form" novalidate>
+          <label class="field-label" for="fp-id">ID vân tay (1–127)</label>
+          <div class="inline-field">
+            <input id="fp-id" class="input" type="number" min="1" max="127" step="1" inputmode="numeric" placeholder="VD: 1">
+            <button id="btn-fp-add" class="btn btn-primary" type="submit"><span class="btn-ic" data-ic="plus"></span>Thêm vân tay</button>
+          </div>
+        </form>
+        <p id="fp-note" class="note">Vân tay được lưu trên cảm biến AS608 — tối đa 127 vân tay.</p>
+        <div id="fp-list" class="item-list"></div>
+        <p id="fp-empty" class="empty" hidden></p>
+      </section>
+
+      <!-- Settings -->
+      <section id="view-settings" class="view">
+        <h2 class="view-title">Cài đặt</h2>
+        <p id="settings-identity" class="identity-line" hidden></p>
+        <div id="settings-user-note" class="banner banner-readonly" hidden><span class="btn-ic" data-ic="alert"></span><span>Tài khoản của bạn chỉ xem và mở/khóa cửa. Đổi PIN/mật khẩu và quản lý thiết bị dành cho admin.</span></div>
+
+        <form id="pin-door-form" class="card section-card" novalidate>
+          <h3 class="section-title">Đổi PIN cửa</h3>
+          <p class="section-desc">PIN cửa dùng để mở cửa trực tiếp trên bàn phím.</p>
+          <label class="field-label" for="pin-door-new">PIN mới (4–8 chữ số)</label>
+          <input id="pin-door-new" class="input" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" placeholder="••••">
+          <label class="field-label" for="pin-door-confirm">Nhập lại PIN mới</label>
+          <input id="pin-door-confirm" class="input" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" placeholder="••••">
+          <button id="btn-pin-door" class="btn btn-primary" type="submit">Đổi PIN cửa</button>
+        </form>
+
+        <form id="pin-admin-form" class="card section-card" novalidate>
+          <h3 class="section-title">Đổi PIN admin (keypad)</h3>
+          <p class="section-desc">PIN admin dùng để vào menu quản trị trên bàn phím của khóa.</p>
+          <label class="field-label" for="pin-admin-old">PIN admin hiện tại (4–8 chữ số)</label>
+          <input id="pin-admin-old" class="input" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="••••">
+          <label class="field-label" for="pin-admin-new">PIN admin mới (4–8 chữ số)</label>
+          <input id="pin-admin-new" class="input" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" placeholder="••••">
+          <label class="field-label" for="pin-admin-confirm">Nhập lại PIN admin</label>
+          <input id="pin-admin-confirm" class="input" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" placeholder="••••">
+          <button id="btn-pin-admin" class="btn btn-primary" type="submit">Đổi PIN admin</button>
+        </form>
+
+        <form id="app-pass-form" class="card section-card" novalidate>
+          <h3 class="section-title">Đổi mật khẩu đăng nhập app</h3>
+          <p class="section-desc">Mật khẩu mới cần tối thiểu 6 ký tự.</p>
+          <label class="field-label" for="pass-current">Mật khẩu hiện tại</label>
+          <input id="pass-current" class="input" type="password" autocomplete="current-password" placeholder="••••••••">
+          <label class="field-label" for="pass-new">Mật khẩu mới</label>
+          <input id="pass-new" class="input" type="password" autocomplete="new-password" maxlength="64" placeholder="Tối thiểu 6 ký tự">
+          <button id="btn-pass" class="btn btn-primary" type="submit">Đổi mật khẩu</button>
+        </form>
+
+        <div id="users-section" class="card section-card" hidden>
+          <h3 class="section-title">Người dùng</h3>
+          <p class="section-desc">Tạo tài khoản, đặt lại mật khẩu hoặc xóa người dùng.</p>
+          <form id="user-add-form" class="user-add-form" novalidate>
+            <label class="field-label" for="user-new-username">Tên đăng nhập (3–20 ký tự: a–z, 0–9, _ , -)</label>
+            <input id="user-new-username" class="input" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="20" placeholder="VD: nguoidung1">
+            <label class="field-label" for="user-new-password">Mật khẩu (6–64 ký tự)</label>
+            <input id="user-new-password" class="input" type="password" autocomplete="new-password" maxlength="64" placeholder="Tối thiểu 6 ký tự">
+            <label class="field-label" for="user-new-role">Vai trò</label>
+            <select id="user-new-role" class="input">
+              <option value="user" selected>Người dùng</option>
+              <option value="admin">Admin</option>
+            </select>
+            <button id="btn-user-add" class="btn btn-primary" type="submit"><span class="btn-ic" data-ic="plus"></span>Tạo tài khoản</button>
+          </form>
+          <div id="users-list" class="user-list"></div>
+          <p id="users-empty" class="empty" hidden>Chưa có người dùng nào.</p>
+        </div>
+
+        <div class="card section-card">
+          <h3 class="section-title">Thiết bị</h3>
+          <div class="stack">
+            <button id="btn-restart" class="btn btn-secondary btn-block"><span class="btn-ic" data-ic="power"></span>Khởi động lại ESP32</button>
+            <button id="btn-portal" class="btn btn-secondary btn-block"><span class="btn-ic" data-ic="wifi"></span>Mở cổng WiFi cài đặt</button>
+            <button id="btn-sync" class="btn btn-secondary btn-block"><span class="btn-ic" data-ic="refresh"></span>Đồng bộ trạng thái</button>
+          </div>
+        </div>
+
+        <div class="card section-card">
+          <button id="btn-logout" class="btn btn-danger btn-block"><span class="btn-ic" data-ic="logout"></span>Đăng xuất</button>
+        </div>
+
+        <p class="app-foot">Đồ án khóa cửa thông minh — ESP32 · v1.0</p>
+      </section>
+    </main>
+
+    <nav id="tabbar" class="tabbar" aria-label="Điều hướng chính">
+      <button class="nav-item" data-route="dashboard"><span class="nav-ic" data-ic="home"></span><span>Tổng quan</span></button>
+      <button class="nav-item" data-route="history"><span class="nav-ic" data-ic="history"></span><span>Lịch sử</span></button>
+      <button class="nav-item" data-route="cards"><span class="nav-ic" data-ic="card"></span><span>Thẻ từ</span></button>
+      <button class="nav-item" data-route="fingers"><span class="nav-ic" data-ic="finger"></span><span>Vân tay</span></button>
+      <button class="nav-item" data-route="settings"><span class="nav-ic" data-ic="gear"></span><span>Cài đặt</span></button>
+    </nav>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
