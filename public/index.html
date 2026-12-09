@@ -97,11 +97,14 @@
               <span id="dash-locked" class="stat-value">—</span>
             </div>
           </div>
+          <div id="dash-door-status" class="door-status-banner" hidden>
+            <span class="door-status-ic" data-ic="alert"></span>
+            <span id="dash-door-status-text">Cửa đang mở</span>
+          </div>
           <p id="dash-status" class="status-text">Chưa có dữ liệu từ thiết bị</p>
           <p id="dash-offline" class="offline-note" hidden>Thiết bị offline — kiểm tra nguồn/WiFi</p>
           <div class="action-row">
-            <button id="btn-unlock" class="btn btn-primary btn-lg" disabled><span class="btn-ic" data-ic="unlock"></span>Mở khóa</button>
-            <button id="btn-lock" class="btn btn-secondary btn-lg" disabled><span class="btn-ic" data-ic="lock"></span>Khóa lại</button>
+            <button id="btn-toggle-lock" class="btn btn-primary btn-lg btn-block" disabled><span class="btn-ic" data-ic="unlock"></span>Mở khóa</button>
           </div>
         </div>
         <div class="card info-card">

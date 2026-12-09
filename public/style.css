@@ -388,10 +388,31 @@ img { max-width: 100%; }
 }
 .action-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 12px;
   margin-top: 16px;
 }
+
+.door-status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--amber);
+}
+.door-status-banner.door-closed {
+  background: rgba(34, 197, 94, 0.1);
+  border-color: rgba(34, 197, 94, 0.4);
+  color: #22c55e;
+}
+.door-status-ic { width: 18px; height: 18px; }
 
 .banner {
   display: flex;

@@ -12,10 +12,11 @@ export function init() {
     lock: $("dash-lock"),
     door: $("dash-door"),
     locked: $("dash-locked"),
+    doorStatus: $("dash-door-status"),
+    doorStatusText: $("dash-door-status-text"),
     status: $("dash-status"),
     offline: $("dash-offline"),
-    unlock: $("btn-unlock"),
-    lockBtn: $("btn-lock"),
+    toggleBtn: $("btn-toggle-lock"),
     refresh: $("btn-refresh"),
     ip: $("dash-ip"),
     rssi: $("dash-rssi"),
@@ -25,8 +26,7 @@ export function init() {
   };
 
   els.refresh.innerHTML = icon("refresh");
-  els.unlock.addEventListener("click", onUnlock);
-  els.lockBtn.addEventListener("click", onLock);
+  els.toggleBtn.addEventListener("click", onToggleLock);
   els.refresh.addEventListener("click", onRefresh);
 
   store.subscribe(render);
@@ -50,9 +50,30 @@ function render() {
   els.status.textContent = (state && state.status) || "Chưa có dữ liệu từ thiết bị";
   els.offline.hidden = online;
 
+  // Door status banner
+  if (state && state.door === "open") {
+    els.doorStatus.hidden = false;
+    els.doorStatus.classList.remove("door-closed");
+    els.doorStatusText.textContent = "Cửa đang mở";
+  } else if (state && state.door === "closed") {
+    els.doorStatus.hidden = false;
+    els.doorStatus.classList.add("door-closed");
+    els.doorStatusText.textContent = "Cửa đã đóng";
+  } else {
+    els.doorStatus.hidden = true;
+  }
+
+  // Toggle button: hiển thị "Mở khóa" khi đang khóa, "Khóa lại" khi đang mở
+  const isLocked = state && state.locked;
+  const toggleIcon = isLocked ? "unlock" : "lock";
+  const toggleText = isLocked ? "Mở khóa" : "Khóa lại";
+  els.toggleBtn.innerHTML = `<span class="btn-ic" data-ic="${toggleIcon}"></span>${toggleText}`;
+  // Re-render icon SVG
+  const icEl = els.toggleBtn.querySelector(".btn-ic");
+  if (icEl) icEl.innerHTML = icon(toggleIcon);
+
   const canControl = online && !!state;
-  if (!els.unlock.classList.contains("loading")) els.unlock.disabled = !canControl;
-  if (!els.lockBtn.classList.contains("loading")) els.lockBtn.disabled = !canControl;
+  if (!els.toggleBtn.classList.contains("loading")) els.toggleBtn.disabled = !canControl;
 
   els.ip.textContent = (state && state.ip) || "—";
   els.rssi.textContent = state ? `${state.rssi} dBm` : "—";
@@ -67,19 +88,20 @@ function render() {
   }
 }
 
-async function onUnlock() {
-  const ok = await confirmDialog({
-    title: "Mở khóa cửa",
-    message: "Bạn chắc chắn muốn mở cửa?",
-    confirmText: "Mở khóa",
-  });
-  if (!ok) return;
-  const r = await runCommand(els.unlock, "unlock");
-  if (r && r.ok) syncSoon(1500);
-}
+async function onToggleLock() {
+  const { state } = store;
+  const isLocked = state && state.locked;
+  const cmd = isLocked ? "unlock" : "lock";
+  const title = isLocked ? "Mở khóa cửa" : "Khóa cửa";
+  const message = isLocked ? "Bạn chắc chắn muốn mở cửa?" : "Bạn chắc chắn muốn khóa cửa?";
+  const confirmText = isLocked ? "Mở khóa" : "Khóa lại";
 
-async function onLock() {
-  const r = await runCommand(els.lockBtn, "lock");
+  if (isLocked) {
+    const ok = await confirmDialog({ title, message, confirmText });
+    if (!ok) return;
+  }
+
+  const r = await runCommand(els.toggleBtn, cmd);
   if (r && r.ok) syncSoon(1500);
 }
 
