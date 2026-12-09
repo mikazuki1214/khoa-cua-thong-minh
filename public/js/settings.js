@@ -197,7 +197,7 @@ function renderUsers(users) {
     .map((u) => {
       const created = u.createdAt ? new Date(u.createdAt).toLocaleDateString("vi-VN") : "—";
       const isSelf = u.username === myName;
-      const protectedRow = u.role === "owner" || (u.role === "admin" && !isOwner());
+      const protectedRow = u.role === "owner";
       return `<div class="item-card user-row" data-username="${esc(u.username)}">
       <span class="item-ic c-slate">${icon("user")}</span>
       <div class="item-body">
