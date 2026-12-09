@@ -63,12 +63,16 @@ function render() {
     els.doorStatus.hidden = true;
   }
 
-  // Toggle button: hiển thị "Mở khóa" khi đang khóa, "Khóa lại" khi đang mở
+  // Toggle button: dựa trên trạng thái cửa (door) thay vì chỉ locked
+  // door="open" → cần đóng → hiển thị "Khóa lại"
+  // door="closed" + locked → cần mở → hiển thị "Mở khóa"
+  // door="closed" + !locked → cần khóa → hiển thị "Khóa lại"
+  const doorOpen = state && state.door === "open";
   const isLocked = state && state.locked;
-  const toggleIcon = isLocked ? "unlock" : "lock";
-  const toggleText = isLocked ? "Mở khóa" : "Khóa lại";
+  const shouldUnlock = !doorOpen && isLocked; // cửa đóng + đang khóa → cần mở
+  const toggleIcon = shouldUnlock ? "unlock" : "lock";
+  const toggleText = shouldUnlock ? "Mở khóa" : "Khóa lại";
   els.toggleBtn.innerHTML = `<span class="btn-ic" data-ic="${toggleIcon}"></span>${toggleText}`;
-  // Re-render icon SVG
   const icEl = els.toggleBtn.querySelector(".btn-ic");
   if (icEl) icEl.innerHTML = icon(toggleIcon);
 
@@ -90,13 +94,15 @@ function render() {
 
 async function onToggleLock() {
   const { state } = store;
+  const doorOpen = state && state.door === "open";
   const isLocked = state && state.locked;
-  const cmd = isLocked ? "unlock" : "lock";
-  const title = isLocked ? "Mở khóa cửa" : "Khóa cửa";
-  const message = isLocked ? "Bạn chắc chắn muốn mở cửa?" : "Bạn chắc chắn muốn khóa cửa?";
-  const confirmText = isLocked ? "Mở khóa" : "Khóa lại";
+  const shouldUnlock = !doorOpen && isLocked;
+  const cmd = shouldUnlock ? "unlock" : "lock";
+  const title = shouldUnlock ? "Mở khóa cửa" : "Khóa cửa";
+  const message = shouldUnlock ? "Bạn chắc chắn muốn mở cửa?" : "Bạn chắc chắn muốn khóa cửa?";
+  const confirmText = shouldUnlock ? "Mở khóa" : "Khóa lại";
 
-  if (isLocked) {
+  if (shouldUnlock) {
     const ok = await confirmDialog({ title, message, confirmText });
     if (!ok) return;
   }
