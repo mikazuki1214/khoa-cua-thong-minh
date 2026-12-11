@@ -1,4 +1,11 @@
 node_modules/
-data/
+server/data/
+server/.env
 .env
 *.log
+build/
+.vite/
+firmware/KhoaCuaSmartDoor/config.h
+*.zip
+.qoder-office-docx-locks/
+vibe_images/

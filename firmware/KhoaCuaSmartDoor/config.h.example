@@ -1,0 +1,19 @@
+#pragma once
+
+// ================= CẤU HÌNH CLOUD (điền sau khi đăng ký dịch vụ miễn phí) =================
+
+// EMQX Serverless: https://www.emqx.com/en/cloud/serverless-mqtt
+// Tạo deployment miễn phí, lấy địa chỉ host + tạo username/password trong "Authentication"
+#define MQTT_HOST   "your-host.emqxsl.cn"
+#define MQTT_PORT   8883
+#define MQTT_USER   "your-username"
+#define MQTT_PASS   "your-password"
+
+// Tên thiết bị — phải trùng DEVICE_ID trên server
+#define DEVICE_ID   "your-device-id"
+
+// Khóa bí mật thiết bị — phải trùng DEVICE_KEY trên server (đổi thành chuỗi ngẫu nhiên dài)
+#define DEVICE_KEY  "your-random-secret-key"
+
+// Địa chỉ app Render của bạn, ví dụ https://khoa-cua.onrender.com (không có dấu / cuối)
+#define SERVER_URL  "https://your-app.onrender.com"
