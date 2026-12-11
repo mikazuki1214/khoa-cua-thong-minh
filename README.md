@@ -1,4 +1,4 @@
-# Khóa Cửa Thông Minh — ESP32 + Web/App tự làm (không Blynk)
+# Khóa Cửa Thông Minh — ESP32 + Web/App tự làm
 
 Đồ án khóa cửa ESP32 (PIN + RFID RC522 + vân tay AS608 + servo + cảm biến cửa + PIR)
 với **web/app PWA tự làm miễn phí** thay thế Blynk, thêm các tính năng:
