@@ -173,7 +173,7 @@ app.post("/api/command", requireAuth, async (req, res) => {
   if (!ALLOWED_COMMANDS.has(cmd)) {
     return res.status(400).json({ ok: false, msg: "Lệnh không hợp lệ" });
   }
-  if (req.user.role !== "admin" && !USER_COMMANDS.has(cmd)) {
+  if (req.user.role !== "admin" && req.user.role !== "owner" && !USER_COMMANDS.has(cmd)) {
     return res.status(403).json({ ok: false, msg: "Chỉ admin mới được phép thao tác này" });
   }
   const result = await sendCommand(cmd, args || {});
