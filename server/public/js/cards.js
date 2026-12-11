@@ -28,7 +28,7 @@ function render() {
   els.readonly.hidden = admin;
 
   const cards = store.state && store.state.cards;
-  els.count.textContent = Array.isArray(cards) ? `${cards.length}/10` : "—";
+  els.count.textContent = Array.isArray(cards) ? `${cards.length}/100` : "—";
   if (!Array.isArray(cards) || cards.length === 0) {
     els.list.innerHTML = "";
     els.empty.hidden = false;
